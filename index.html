@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Espresso Events Map by Ugo Eze</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <style>
+    body { margin: 0; }
+    #map { height: 100vh; width: 100vw; }
+
+    /* Espresso Sidebar */
+    .sidebar {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 240px;
+      background: #4B2E2E;
+      color: #F5F0E6;
+      padding: 15px;
+      border-radius: 10px;
+      font-family: Arial, sans-serif;
+      z-index: 1000;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    .sidebar h3 {
+      margin: 10px 0 6px;
+      font-size: 16px;
+      border-bottom: 1px solid rgba(245,240,230,0.3);
+      padding-bottom: 4px;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 10px;
+    }
+    .sidebar ul li {
+      cursor: pointer;
+      padding: 6px;
+      margin: 4px 0;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+    .sidebar ul li:hover {
+      background: rgba(245, 240, 230, 0);
+    }
+
+    /* Logo */
+    .logo {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .logo img {
+      height: 40px;
+      width: auto;
+    }
+  </style>
+</head>
+<body>
+<div id="map"></div>
+
+<!-- Espresso Sidebar -->
+<div class="sidebar">
+  <h3>Future Events</h3>
+  <ul id="future-events"></ul>
+  
+  <h3>Past Events</h3>
+  <ul id="past-events"></ul>
+</div>
+
+<!-- Espresso Logo -->
+<div class="logo">
+  <img src="Logo.png" alt="Espresso Logo">
+</div>
+
+<script>
+  // Init map with zoom limits
+  const map = L.map('map', {
+    center: [20, 0],
+    zoom: 2,
+    minZoom: 2,
+    maxZoom: 8
+  });
+
+  // Light tiles
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 19
+  }).addTo(map);
+
+  // Espresso logo as icon for future events
+  const espressoIcon = L.icon({
+    iconUrl: "https://img.cryptorank.io/coins/espresso1711040773388.png",
+    iconSize: [32, 32],   // adjust size
+    iconAnchor: [16, 32], // point of icon at marker location
+    popupAnchor: [0, -28]
+  });
+
+  // Events Data
+  const events = {
+    future: [
+      { coords: [37.5665, 126.9780], title: "Korea (Seoul)" },
+      { coords: [-34.6037, -58.3816], title: "Argentina (Buenos Aires)" }
+    ],
+    past: [
+      { coords: [39.7392, -104.9903], title: "USA (Denver)" },
+      { coords: [37.7749, -122.4194], title: "USA (San Francisco)" },
+      { coords: [40.7128, -74.0060], title: "USA (New York)" },
+      { coords: [43.5528, 7.0174], title: "France (Cannes)" },
+      { coords: [13.7563, 100.5018], title: "Thailand (Bangkok)" },
+      { coords: [50.8503, 4.3517], title: "Belgium (Brussels)" },
+      { coords: [52.5200, 13.4050], title: "Germany (Berlin)" }
+    ]
+  };
+
+  let markers = [];
+
+  function renderEvents() {
+    const futureList = document.getElementById('future-events');
+    const pastList = document.getElementById('past-events');
+
+    futureList.innerHTML = "";
+    pastList.innerHTML = "";
+
+    events.future.forEach((ev) => {
+      const li = document.createElement('li');
+      li.textContent = ev.title;
+      li.onclick = () => flyToFutureEvent(ev);
+      futureList.appendChild(li);
+    });
+
+    events.past.forEach((ev) => {
+      const li = document.createElement('li');
+      li.textContent = ev.title;
+      li.onclick = () => flyToPastEvent(ev);
+      pastList.appendChild(li);
+    });
+  }
+
+  function flyToFutureEvent(ev) {
+    clearMarkers();
+    const marker = L.marker(ev.coords, { icon: espressoIcon })
+      .addTo(map)
+      .bindPopup(`<b>${ev.title}</b>`)
+      .openPopup();
+    markers.push(marker);
+    map.flyTo(ev.coords, 5);
+  }
+
+  function flyToPastEvent(ev) {
+    clearMarkers();
+    const marker = L.circleMarker(ev.coords, {
+      radius: 8,
+      color: "#4B2E2E",
+      fillColor: "#4B2E2E",
+      fillOpacity: 0.9
+    }).addTo(map).bindPopup(`<b>${ev.title}</b>`).openPopup();
+    markers.push(marker);
+    map.flyTo(ev.coords, 5);
+  }
+
+  function clearMarkers() {
+    markers.forEach(m => map.removeLayer(m));
+    markers = [];
+  }
+
+  renderEvents();
+</script>
+</body>
+</html>
